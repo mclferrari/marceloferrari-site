@@ -421,6 +421,14 @@ body[data-page="about"] .about-story{
  .hero-media picture{display:block;position:absolute;inset:0;width:100%;height:100%}
  .hero-media .film-poster,.hero-media .film-layer{object-fit:contain;object-position:center}
 }
+/* Keep tap targets usable and the footer wordmark inside narrow phones. */
+@media(max-width:600px){
+ .masthead .nav-mobile{min-height:44px;min-width:44px}
+ .nav.open a{min-height:44px;display:flex;align-items:center}
+}
+@media(max-width:360px){
+ .footer .brand-name{font-size:20px;letter-spacing:.025em}
+}
 
 /* Production privacy information, in the established typography. */
 .privacy-copy{max-width:800px;margin-inline:auto}
