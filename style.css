@@ -407,6 +407,20 @@ body[data-page="about"] .about-story{
 .about-story-image figcaption{font-size:10px;letter-spacing:.115em;text-transform:uppercase;color:#c9bfa9;margin-top:13px;line-height:1.55}
 @media(max-width:850px){body[data-page="about"] .about-story{gap:32px}.about-story-copy h2{font-size:44px}}
 @media(max-width:600px){body[data-page="about"] .about-story{grid-template-columns:1fr;gap:27px;padding-top:40px;padding-bottom:43px}.about-story-copy{padding:0 5px}.about-story-copy h2{font-size:42px}.about-story-copy p:not(.kicker){font-size:14px}.about-story-photo{aspect-ratio:1.05}}
+/* Mobile WebKit reliability: a real image contributes its height to the grid. */
+@media(max-width:750px){
+ .page-lead-media{display:block;height:auto;min-height:0;aspect-ratio:auto;align-self:start}
+ .page-lead-media img{position:relative;inset:auto;display:block;width:100%;height:65vw;min-height:230px;max-height:500px;object-fit:cover}
+ .bench-media{min-height:180px}
+ .repair-video{min-height:110px}
+}
+@media(max-width:600px){
+ .page-lead-media img{height:74vw;max-height:450px}
+}
+@media(max-width:480px){
+ .hero-media picture{display:block;position:absolute;inset:0;width:100%;height:100%}
+ .hero-media .film-poster,.hero-media .film-layer{object-fit:contain;object-position:center}
+}
 
 /* Production privacy information, in the established typography. */
 .privacy-copy{max-width:800px;margin-inline:auto}
