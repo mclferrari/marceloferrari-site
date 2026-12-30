@@ -1,16 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="https://www.sitemaps.org/schemas/sitemap/0.9">
-
-  <url>
-    <loc>https://marceloferrari.co.uk/</loc>
-  </url>
-
-  <url>
-    <loc>https://marceloferrari.co.uk/portfolio.html</loc>
-  </url>
-
-  <url>
-    <loc>https://marceloferrari.co.uk/contact.html</loc>
-  </url>
-
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://marceloferrari.co.uk/</loc></url>
+  <url><loc>https://marceloferrari.co.uk/jewellery-care.html</loc></url>
+  <url><loc>https://marceloferrari.co.uk/bespoke.html</loc></url>
+  <url><loc>https://marceloferrari.co.uk/portfolio.html</loc></url>
+  <url><loc>https://marceloferrari.co.uk/about.html</loc></url>
+  <url><loc>https://marceloferrari.co.uk/contact.html</loc></url>
+  <url><loc>https://marceloferrari.co.uk/trade.html</loc></url>
 </urlset>

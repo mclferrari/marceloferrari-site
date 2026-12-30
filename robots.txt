@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://marceloferrari.co.uk/sitemap.xml
