@@ -47,7 +47,7 @@
   for (const box of document.querySelectorAll('[data-film]')) {
     const desktopClips = JSON.parse(box.dataset.clips);
     const mobileClips = box.dataset.mobileClips ? JSON.parse(box.dataset.mobileClips) : null;
-    const mobileMode = matchMedia('(max-width: 480px)');
+    const mobileMode = matchMedia(box.classList.contains('bench-media') ? '(max-width: 750px)' : '(max-width: 480px)');
     let clips = mobileMode.matches && mobileClips ? mobileClips : desktopClips;
     const nativeMobile = () => Boolean(mobileClips && mobileMode.matches && clips.length === 1);
     let epoch = 0;
@@ -120,12 +120,18 @@
     const details = video.closest('details');
     const description = video.getAttribute('aria-label') || 'Workshop video';
     let enabled = !reduce.matches && !saveData, visible = false, pending = false, generation = 0;
+    const mobile = matchMedia('(max-width: 750px)').matches;
+    let autoBlocked = false, wasVisible = false;
     let hint = !enabled;
     video.muted = true;
     video.defaultMuted = true;
     video.volume = 0;
     video.playsInline = true;
+    video.setAttribute('muted','');
+    video.setAttribute('playsinline','');
+    video.setAttribute('webkit-playsinline','');
     video.loop = true;
+    if(mobile) video.preload = 'metadata';
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'motion-toggle';
@@ -146,6 +152,7 @@
     function stop() {
       generation++;
       pending = false;
+      if(mobile){video.autoplay=false;video.removeAttribute('autoplay');}
       video.pause();
     }
     function refresh() {
@@ -158,6 +165,7 @@
       const token = ++generation;
       pending = true;
       video.preload = 'auto';
+      if(mobile){video.autoplay=true;video.setAttribute('autoplay','');}
       // Call play synchronously within a manual click when autoplay is blocked.
       try {
         Promise.resolve(video.play()).then(() => {
@@ -168,31 +176,35 @@
         }).catch(() => {
           if (token !== generation) return;
           pending = false;
-          if (shouldPlay()) { enabled = false; hint = true; } // A browser or device policy blocked autoplay.
+          if (shouldPlay()) { enabled = false; hint = true; autoBlocked = mobile; } // Keep native autoplay eligible; show a tap fallback if blocked.
           ui();
         });
       } catch (_) {
         pending = false;
-        enabled = false; hint = true;
+        enabled = false; hint = true; autoBlocked = mobile;
         ui();
       }
     }
     const observer = new IntersectionObserver(entries => {
       const entry = entries[0], ratio = entry.intersectionRatio;
       // Hysteresis prevents flickering playback at the edge of the viewport.
-      visible = entry.isIntersecting && (visible ? ratio >= 0.10 : ratio >= 0.30);
+      wasVisible=visible;
+      visible = entry.isIntersecting && (visible ? ratio >= 0.10 : ratio >= (mobile ? 0.20 : 0.30));
+      if(mobile && visible && !wasVisible && autoBlocked && !reduce.matches && !saveData){enabled=true;autoBlocked=false;hint=false;}
+      if(!visible && mobile && video.autoplay) stop();
       refresh();
-    }, {threshold:[0,0.10,0.30]});
+    }, {threshold:[0,0.10,0.20,0.30]});
     observer.observe(video);
     button.addEventListener('click',() => {
-      enabled = !enabled; hint = false;
+      enabled = !enabled; hint = false; autoBlocked = false;
       if (enabled) visible = true; // Explicit user action takes precedence.
       if (!enabled) stop();
       refresh();
     });
-    video.addEventListener('error',() => { enabled = false; hint = true; stop(); ui(); });
+    video.addEventListener('playing',() => {if(mobile && autoBlocked && visible && !blocked() && !reduce.matches && !saveData){enabled=true;autoBlocked=false;hint=false;ui();}});
+    video.addEventListener('error',() => { enabled = false; hint = true; autoBlocked=false; stop(); ui(); });
     reduce.addEventListener('change',e => {
-      if (e.matches) { enabled = false; hint = true; stop(); ui(); }
+      if (e.matches) { enabled = false; hint = true; autoBlocked=false; stop(); ui(); }
     });
     if (details) details.addEventListener('toggle',refresh);
     document.addEventListener('visibilitychange',refresh);
